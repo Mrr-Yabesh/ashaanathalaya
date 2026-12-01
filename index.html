@@ -1,1 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ASHA ANATHALAYA NEPAL – EMIS Portal</title>
+<style>
+:root {
+  --primary: #0f172a;
+  --primary-light: #1e293b;
+  --accent: #10b981;
+  --accent-hover: #059669;
+  --danger: #ef4444;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #334155;
+  --text-dark: #0f172a;
+  --border: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; color: var(--text); background: var(--bg); font-size: 14px; }
+h1, h2, h3 { color: var(--text-dark); margin-top: 0; }
+a { color: var(--accent); text-decoration: none; cursor: pointer; }
+a:hover { text-decoration: underline; }
 
+/* Layout */
+#app-container { display: flex; min-height: 100vh; }
+#side { width: 250px; background: var(--primary); color: #fff; display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 10; }
+#main { flex: 1; margin-left: 250px; padding: 24px; max-width: 1400px; }
+
+/* Sidebar */
+.side-brand { padding: 24px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 12px; }
+.side-brand img { width: 40px; height: 40px; background: #fff; border-radius: 8px; padding: 4px; object-fit: contain; }
+.side-brand h2 { color: #fff; font-size: 15px; margin: 0; line-height: 1.2; }
+.side-brand p { margin: 2px 0 0; font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+#side nav { padding: 16px 12px; flex: 1; overflow-y: auto; }
+#side a { display: flex; align-items: center; gap: 12px; color: #cbd5e1; padding: 12px 16px; border-radius: 8px; margin-bottom: 4px; font-weight: 500; transition: all 0.2s; text-decoration: none; }
+#side a:hover, #side a.on { background: var(--primary-light); color: #fff; text-decoration: none; }
+#side a.on { border-left: 4px solid var(--accent); }
+
+/* Cards & Stats */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; margin-bottom: 24px; box-shadow: var(--shadow); }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
+.stat-card::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 4px; background: var(--accent); }
+.stat-card b { display: block; font-size: 28px; color: var(--text-dark); margin-bottom: 4px; }
+.stat-card span { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+
+/* Tables */
+.table-container { overflow-x: auto; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); box-shadow: var(--shadow); }
+table { width: 100%; border-collapse: collapse; }
+th { background: #f1f5f9; color: #475569; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; text-align: left; padding: 14px 16px; border-bottom: 1px solid var(--border); font-weight: 700; }
+td { padding: 14px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: 0; }
+tr:hover td { background: #f8fafc; }
+.av { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; background: #e2e8f0; display: inline-flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 10px; font-weight: bold; }
+
+/* Buttons & Inputs */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 18px; border-radius: 8px; border: 1px solid transparent; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 13px; font-family: inherit; }
+.btn.primary { background: var(--accent); color: #fff; }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.secondary { background: #fff; border-color: var(--border); color: var(--text-dark); }
+.btn.secondary:hover { background: #f1f5f9; }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn.sm { padding: 6px 12px; font-size: 11px; border-radius: 6px; }
+input, select, textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: inherit; font-size: 13px; color: var(--text-dark); background: #fff; transition: border-color 0.2s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(16,185,129,0.1); }
+.toolbar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; align-items: center; }
+.toolbar input[type="text"] { max-width: 300px; }
+
+/* Tags */
+.tag { padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+.tag.active { background: #dcfce7; color: #166534; }
+.tag.inactive, .tag.archived { background: #fee2e2; color: #991b1b; }
+
+/* Modal */
+#modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 20px; }
+.modal-content { background: var(--surface); border-radius: var(--radius); width: 100%; max-width: 800px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); animation: slideUp 0.3s ease; }
+@keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-body { padding: 24px; overflow-y: auto; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 12px; background: #f8fafc; border-radius: 0 0 var(--radius) var(--radius); }
+.fg { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+.fg label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: #475569; }
+
+/* Loading Spinner */
+#loader { position: fixed; inset: 0; background: var(--bg); z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.spinner { width: 40px; height: 40px; border: 4px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 16px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Toast */
+#toast { position: fixed; bottom: 24px; right: 24px; background: var(--primary); color: #fff; padding: 12px 24px; border-radius: 8px; font-weight: 500; box-shadow: var(--shadow-lg); display: none; z-index: 999; animation: slideIn 0.3s ease; }
+@keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+#toast.error { background: var(--danger); }
+
+/* Print */
+@media print {
+  @page { margin: 15mm; }
+  #side, .toolbar, #toast, #modal-overlay, .no-print, #loader { display: none !important; }
+  #main { margin: 0; padding: 0; }
+  body { background: #fff; font-size: 11px; }
+  .card, .table-container { box-shadow: none; border: none; padding: 0; }
+  th { background: #eee !important; color: #000 !important; }
+  tr { break-inside: avoid; }
+  .ph { display: flex !important; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px; }
+  .ph img { height: 50px; }
+}
+
+/* Mobile */
+@media (max-width: 850px) {
+  #app-container { flex-direction: column; }
+  #side { position: static; width: 100%; }
+  #side nav { display: flex; overflow-x: auto; padding: 8px; }
+  #side a { padding: 8px 16px; white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; border-radius: 4px; }
+  #side a.on { border-left: none; border-bottom: 3px solid var(--accent); }
+  #main { margin-left: 0; padding: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loader" style="display:none">
+  <div class="spinner"></div>
+  <h2>Connecting to Asha Cloud...</h2>
+  <p style="color:#64748b">Fetching secure records</p>
+</div>
+
+<!-- LOCK SCREEN -->
+<div id="lock" style="display:none;position:fixed;inset:0;background:var(--primary);align-items:center;justify-content:center;z-index:9999">
+  <div style="background:#fff;padding:40px;border-radius:16px;max-width:380px;width:90%;box-shadow:0 20px 25px -5px rgba(0,0,0,0.5);text-align:center">
+    <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2310b981'><path d='M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5'/></svg>" style="width:50px;margin-bottom:16px">
+    <h2 style="margin:0 0 8px;font-size:20px;color:var(--text-dark)">Asha Anathalaya</h2>
+    <p style="font-size:13px;color:#64748b;margin:0 0 24px">Enter your secure passcode to access the EMIS portal.</p>
+    <input id="lpw" type="password" placeholder="••••••••" style="width:100%;padding:14px;margin-bottom:16px;border:1px solid var(--border);border-radius:8px;text-align:center;font-size:18px;letter-spacing:2px" onkeydown="if(event.key==='Enter')doUnlock()">
+    <button onclick="doUnlock()" class="btn primary" style="width:100%;padding:14px">Unlock Portal</button>
+    <p id="lerr" style="color:var(--danger);font-size:12px;margin:12px 0 0;height:16px;font-weight:600"></p>
+  </div>
+</div>
+
+<div id="app-container" style="display:none">
+  <aside id="side"></aside>
+  <main id="main"></main>
+</div>
+
+<div id="modal-overlay" onclick="if(event.target===this)closeM()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="modal-title" style="margin:0"></h3>
+      <button onclick="closeM()" style="background:none;border:none;font-size:24px;color:#94a3b8;cursor:pointer">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn secondary" onclick="closeM()">Cancel</button>
+      <button class="btn primary" onclick="_ok()" id="modal-save-btn">Save Record</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- SUPABASE CONNECTION -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const APP_PASSWORD = 'asha2024'; /* ⚠️ CHANGE THIS PASSWORD BEFORE DEPLOYING ⚠️ */
+function doUnlock(){
+  if (document.getElementById('lpw').value === APP_PASSWORD) {
+    sessionStorage.setItem('asha_ok','1');
+    location.reload();
+  } else {
+    document.getElementById('lerr').textContent = 'Incorrect passcode';
+    document.getElementById('lpw').value = '';
+    document.getElementById('lpw').focus();
+  }
+}
+
+const SUPABASE_URL = 'https://qvlmoywdgpkxcyxxewxx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_JrSxGgzGBrQYDUf-rukjcQ_NQtyFbmx';
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST=['children','groups','mem','staff','log','meta'];let D={},mode='gal';
+const today=()=>new Date().toISOString().slice(0,10),now=()=>new Date().toISOString();
+
+const toast=(m,e)=>{const t=$('#toast');t.textContent=m;t.className=e?'error':'';t.style.display='block';setTimeout(()=>t.style.display='none',3000)};
+
+// --- CLOUD DATABASE FUNCTIONS ---
+async function getAll(s){const {data,error}=await supabase.from('aan_records').select('data').like('id',s+':%');if(error)console.error(error);return data?data.map(r=>r.data):[]}
+async function put(s,o){
+  const {error}=await supabase.from('aan_records').upsert({id:s+':'+o.id,data:o});
+  if(error){toast('Cloud Sync Error!',1);console.error(error);return;}
+  const i=D[s].findIndex(x=>x.id==o.id);i<0?D[s].push(o):D[s][i]=o;
+}
+async function clr(s){await supabase.from('aan_records').delete().like('id',s+':%')}
+const meta=k=>(D.meta.find(m=>m.id==k)||{}).v;
+const setMeta=async(k,v)=>{await put('meta',{id:k,v});};
+const log=(a,d)=>put('log',{id:now()+Math.random(),t:now(),a,d});
+function uid(p,list){const n=Math.max(0,...list.map(x=>+String(x.id).replace(/\D/g,'')||0))+1;return p+String(n).padStart(4,'0')}
+const age=d=>{if(!d)return'';const b=new Date(d),n=new Date();let a=n.getFullYear()-b.getFullYear();if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
+
+// --- UI HELPERS ---
+function modal(title, bodyHtml){ $('#modal-title').textContent=title; $('#modal-body').innerHTML=bodyHtml; $('#modal-overlay').style.display='flex'; }
+function closeM(){ $('#modal-overlay').style.display='none'; }
+const C=id=>D.children.find(c=>c.id==id),G=id=>D.groups.find(g=>g.id==id),S=id=>D.staff.find(s=>s.id==id);
+const act=cid=>D.mem.find(m=>m.child==cid&&!m.to);const grpOf=cid=>{const m=act(cid);return m?G(m.group):null};
+const members=gid=>D.mem.filter(m=>m.group==gid&&!m.to).map(m=>C(m.child)).filter(Boolean);
+const img=(s,c='av')=>s?`<img class="${c}" src="${s}">`:`<span class="${c}">No Photo</span>`;
+const org=()=>({n:meta('org')||'ASHA ANATHALAYA NEPAL',a:meta('addr')||'',l:meta('logo')||''});
+const phead=t=>{const o=org();return`<div class="ph" style="display:none">${o.l?`<img src="${o.l}">`:''}<div><h1 style="margin:0;font-size:18px">${esc(o.n)}</h1><p style="margin:2px 0">${esc(o.a)}</p><b>${t}</b> — Printed: ${today()}</div></div>`};
+
+// --- FILE HANDLING (Aggressive Compression for Cloud Space) ---
+function readF(f,max){return new Promise(r=>{if(!f)return r(null);const fr=new FileReader();fr.onload=()=>{if(!max||!f.type.startsWith('image/'))return r(fr.result);const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.6))};i.src=fr.result};fr.readAsDataURL(f)})}
+const dl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click()};
+const csv=(n,rows)=>{dl(new Blob(['\ufeff'+rows.map(r=>r.map(c=>'"'+String(c??'').replace(/"/g,'""')+'"').join(',')).join('\r\n')],{type:'text/csv'}),n+'.csv');toast('Exported '+n+'.csv')};
+
+// --- GENERIC FORMS ---
+let _save,_busy=false;
+function inp(f,v){v=v??'';const k=f[0];
+if(f[2]=='sel')return`<select data-k="${k}">${f[3].map(o=>`<option ${o==v?'selected':''}>${o}</option>`).join('')}</select>`;
+if(f[2]=='staff')return`<select data-k="${k}"><option value="">— Select Staff —</option>${D.staff.filter(s=>!s.archived).map(s=>`<option value="${s.id}" ${s.id==v?'selected':''}>${esc(s.name)}</option>`).join('')}</select>`;
+if(f[2]=='ta')return`<textarea data-k="${k}" rows=3>${esc(v)}</textarea>`;
+return`<input data-k="${k}" type="${f[2]||'text'}" value="${esc(v)}">`}
+
+function form(title,fields,files,obj,save){_save=save;modal(title,`<div class=fg>${fields.map(f=>`<label>${f[1]}${inp(f,obj[f[0]])}</label>`).join('')}${files.map(f=>`<label>${f[1]}<input type=file data-f="${f[0]}" accept="${f[2]}"></label>`).join('')}</div>`)}
+
+async function _ok(){
+  if(_busy)return;const v={},fl={};document.querySelectorAll('#modal-body [data-k]').forEach(e=>v[e.dataset.k]=e.value.trim());
+  for(const e of document.querySelectorAll('#modal-body [data-f]')){const f=e.files[0];if(f){if(f.size>8e6)return toast('File too large (max 8 MB)',1);fl[e.dataset.f]=f}}
+  _busy=true;$('#modal-save-btn').textContent='Saving to Cloud...';
+  try{ if(await _save(v,fl)!==false) closeM(); }catch(x){toast('Error: '+x.message,1)}
+  _busy=false;$('#modal-save-btn').textContent='Save Record';
+}
+
+// --- CHILDREN ---
+const CLS=['','Nursery','LKG','UKG',...Array.from({length:12},(_,i)=>'Class '+(i+1)),'Other'];
+const CF=[['name','Full name *'],['dob','Date of birth *','date'],['gender','Gender','sel',['Male','Female','Other']],['nat','Nationality'],['status','Current status','sel',['Active','Inactive']],['adm','Admission date','date'],['prevAddr','Previous address'],['addr','Current address'],['regno','Birth registration no.'],['regdate','Registration date','date'],['district','District'],['muni','Municipality'],['ward','Ward no.'],['regoff','Registration office'],['guardian','Parent / guardian info','ta'],['prevfam','Previous family info','ta'],['contact','Emergency contact (phone)'],['school','School'],['cls','Current class','sel',CLS],['year','Academic year'],['prevschool','Previous school'],['edstat','Education status'],['caregiver','Responsible staff','staff'],['remarks','Remarks','ta']];
+const okPhone=p=>!p||/^[0-9+\-\s]{7,15}$/.test(p);
+
+function childForm(id){
+  const o=id?C(id):{nat:'Nepali',status:'Active',adm:today()};
+  form(id?'Edit Child Record':'Register New Child',CF,[['photo','Photograph (Max 2MB)','image/*'],['cert','Birth certificate (PDF/JPG)','.pdf,.jpg,.jpeg,.png']],o,async(v,f)=>{
+    if(!v.name||!v.dob)return toast('Name and date of birth are required',1);
+    if(v.dob>today())return toast('Birth date cannot be in the future',1);
+    if(!okPhone(v.contact))return toast('Invalid phone number',1);
+    if(v.regno&&D.children.some(c=>c.regno==v.regno&&c.id!=id))return toast('Birth registration number already exists',1);
+    if(!id&&D.children.some(c=>c.name.toLowerCase()==v.name.toLowerCase()&&c.dob==v.dob)&&!confirm('A child with the same name and DOB exists. Save anyway?'))return false;
+    
+    const c=Object.assign({},o,v);if(!id){c.id=uid('C-',D.children);c.created=now()}c.updated=now();
+    if(f.photo)c.photo=await readF(f.photo,250);
+    if(f.cert){c.certs=c.certs||[];c.certs.push({name:f.cert.name,data:await readF(f.cert),at:now()})}
+    const ch=id?Object.keys(v).filter(k=>(o[k]||'')!=v[k]).map(k=>`${k} updated`).join('; '):'New Admission';
+    await put('children',c);await log(id?'Updated child '+c.id:'Created child '+c.id,id?ch:v.name);toast('Child saved to Cloud');render();
+  })
+}
+
+function childRows(list){return[['S.N.','Child ID','Name','DOB','Age','Gender','Status','Admission','Birth Reg. No.','District','Municipality','School','Class','Family Group','Record']].concat(list.map((c,i)=>[i+1,c.id,c.name,c.dob,age(c.dob),c.gender,c.status,c.adm,c.regno,c.district,c.muni,c.school,c.cls,(grpOf(c.id)||{}).name||'Unassigned',c.archived?'Archived':'Current']))}
+let CQ={q:'',g:'',s:'cur',c:''};
+function filt(){const q=CQ.q.toLowerCase();return D.children.filter(c=>(CQ.s=='all'||(CQ.s=='arch')==!!c.archived)&&(!q||[c.name,c.id,c.regno].some(x=>(x||'').toLowerCase().includes(q)))&&(!CQ.c||c.cls==CQ.c)&&(!CQ.g||(CQ.g=='none'?!act(c.id):(act(c.id)||{}).group==CQ.g)))}
+
+function vChildren(){
+  const l=filt();
+  return `<h1>Children Records</h1>${phead('Children Register')}
+  <div class="toolbar no-print">
+    <button class="btn primary" onclick="childForm()">+ Register Child</button>
+    <input type="text" placeholder="Search name / ID / reg. no." value="${esc(CQ.q)}" oninput="CQ.q=this.value;rl()">
+    <select onchange="CQ.g=this.value;rl()"><option value="">All family groups</option><option value="none" ${CQ.g=='none'?'selected':''}>Unassigned</option>${D.groups.map(g=>`<option value="${g.id}" ${CQ.g==g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>
+    <select onchange="CQ.c=this.value;rl()"><option value="">All classes</option>${CLS.filter(x=>x).map(x=>`<option ${CQ.c==x?'selected':''}>${x}</option>`).join('')}</select>
+    <select onchange="CQ.s=this.value;rl()"><option value="cur">Active / Current</option><option value="arch" ${CQ.s=='arch'?'selected':''}>Archived</option><option value="all" ${CQ.s=='all'?'selected':''}>All</option></select>
+    <button class="btn secondary" onclick="csv('Children_Records',childRows(filt()))">Export CSV</button>
+    <button class="btn secondary" onclick="print()">Print Register</button>
+  </div>
+  <div class="toolbar no-print" style="background:#fff;padding:12px;border-radius:8px;border:1px solid var(--border)">
+    <span style="font-weight:600;font-size:12px">Bulk Action:</span>
+    <select id="tg" style="width:auto"><option value="">— Select Family Group —</option>${D.groups.filter(g=>!g.archived).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>
+    <button class="btn primary sm" onclick="assignSel(sel(),$('#tg').value)">Assign / Transfer Selected</button>
+  </div>
+  <div class="table-container">
+    <table>
+      <thead><tr><th style="width:40px" class="no-print"></th><th>Photo</th><th>Child ID</th><th>Name</th><th>Class</th><th>Age</th><th>Family Group</th><th>Status</th><th class="no-print"></th></tr></thead>
+      <tbody>${l.map((c,i)=>`<tr>
+        <td class="no-print"><input type="checkbox" class="sel" value="${c.id}" style="width:auto"></td>
+        <td>${img(c.photo)}</td>
+        <td><b>${c.id}</b></td>
+        <td>${esc(c.name)}</td>
+        <td>${esc(c.cls)}</td>
+        <td>${age(c.dob)}</td>
+        <td>${esc((grpOf(c.id)||{}).name||'<span style="color:#94a3b8;font-style:italic">Unassigned</span>')}</td>
+        <td><span class="tag ${c.archived?'archived':'active'}">${c.archived?'Archived':esc(c.status)}</span></td>
+        <td class="no-print" style="text-align:right"><button class="btn secondary sm" onclick="location.hash='child/${c.id}'">Open Profile</button></td>
+      </tr>`).join('')||'<tr><td colspan="9" style="text-align:center;padding:40px;color:#94a3b8">No children found matching your search.</td></tr>'}</tbody>
+    </table>
+  </div>`;
+}
+
+const sel=()=>[...document.querySelectorAll('.sel:checked')].map(e=>e.value);
+
+function vChild(id){
+  const c=C(id);if(!c)return'Not found';const g=grpOf(id),h=D.mem.filter(m=>m.child==id).sort((a,b)=>b.from.localeCompare(a.from));
+  return `<div class="toolbar no-print">
+    <button class="btn secondary" onclick="history.back()">← Back to List</button>
+    <div style="flex:1"></div>
+    <button class="btn primary" onclick="childForm('${id}')">Edit Profile</button>
+    <button class="btn secondary" onclick="print()">Print Profile</button>
+    <button class="btn danger" onclick="archive('children','${id}')">${c.archived?'Restore Record':'Archive Record'}</button>
+  </div>
+  <h1>${esc(c.name)} <span style="font-size:14px;color:#64748b;font-weight:normal">(${c.id})</span></h1>
+  ${phead('Child Profile')}
+  <div class="card" style="display:flex;gap:24px;flex-wrap:wrap;align-items:flex-start">
+    ${img(c.photo,'big')}
+    <div style="flex:1">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+        <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Date of Birth</div><div style="font-size:15px;font-weight:500">${c.dob} (Age ${age(c.dob)})</div></div>
+        <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Gender</div><div style="font-size:15px;font-weight:500">${esc(c.gender)}</div></div>
+        <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Current Family Group</div><div style="font-size:15px;font-weight:500">${g?`<a href="#group/${g.id}">${esc(g.name)}</a>`:'Unassigned'}</div></div>
+        <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Class</div><div style="font-size:15px;font-weight:500">${esc(c.cls||'—')}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Detailed Information</h3>
+    <table style="font-size:13px">${CF.map(f=>`<tr><th style="width:30%;background:none;border-bottom:1px solid var(--border);padding:12px 0;color:#64748b">${f[1].replace(' *','')}</th><td style="border-bottom:1px solid var(--border);padding:12px 0;font-weight:500">${esc(f[2]=='staff'?(S(c[f[0]])||{}).name:c[f[0]]||'—')}</td></tr>`).join('')}</table>
+  </div>
+  ${docsCard(c)}
+  <div class="card">
+    <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Family Group History</h3>
+    <table style="font-size:13px">
+      <tr><th style="background:none;color:#64748b;padding-left:0">Group</th><th style="background:none;color:#64748b">From</th><th style="background:none;color:#64748b">To</th><th style="background:none;color:#64748b">Reason</th></tr>
+      ${h.map(m=>`<tr><td style="padding-left:0">${esc((G(m.group)||{}).name)}</td><td>${m.from}</td><td>${m.to||'<span class="tag active">Current</span>'}</td><td>${esc(m.reason)}</td></tr>`).join('')||'<tr><td colspan="4" style="text-align:center;color:#94a3b8">No group history.</td></tr>'}
+    </table>
+  </div>`;
+}
+
+async function archive(s,id){const o=D[s].find(x=>x.id==id);if(!confirm((o.archived?'Restore ':'Archive ')+id+'? Nothing is deleted.'))return;o.archived=!o.archived;
+if(s=='children'&&o.archived&&act(id)){const m=act(id);m.to=today();m.reason='Archived';await put('mem',m)}
+await put(s,o);await log((o.archived?'Archived ':'Restored ')+id,'');toast('Record Updated');render()}
+
+// --- FAMILY GROUPS ---
+const GF=[['name','Group name *'],['est','Establishment date','date'],['leader','Group leader / responsible person'],['staff','Assigned caregiver','staff'],['loc','Location / section'],['status','Status','sel',['Active','Inactive']],['desc','Description','ta'],['remarks','Remarks','ta']];
+function groupForm(id){const o=id?G(id):{status:'Active',est:today()};form(id?'Edit Family Group':'Create Family Group',GF,[['photo','Group photo / logo','image/*']],o,async(v,f)=>{
+if(!v.name)return toast('Group name required',1);if(D.groups.some(g=>g.name.toLowerCase()==v.name.toLowerCase()&&g.id!=id))return toast('Group name already exists',1);
+const g=Object.assign({},o,v);if(!id)g.id=uid('G-',D.groups);if(f.photo)g.photo=await readF(f.photo,300);await put('groups',g);await log((id?'Updated group ':'Created group ')+g.id,g.name);toast('Group saved');id?render():location.hash='group/'+g.id})}
+
+function vGroups(){return`<h1>Family Groups</h1>${phead('Family Group Register')}
+<div class="toolbar no-print"><button class="btn primary" onclick="groupForm()">+ Create Family Group</button><button class="btn secondary" onclick="csv('Family_Groups_Register',groupRows())">Export CSV</button><button class="btn secondary" onclick="print()">Print</button></div>
+<div class="table-container">
+<table><thead><tr><th style="width:60px">Photo</th><th>Group Name</th><th>Group ID</th><th>Leader</th><th>Members</th><th>Status</th><th class="no-print"></th></tr></thead><tbody>
+${D.groups.map((g,i)=>`<tr>
+<td>${img(g.photo)}</td>
+<td><b>${esc(g.name)}</b></td>
+<td>${g.id}</td>
+<td>${esc(g.leader||'—')}</td>
+<td><span class="tag active">${members(g.id).length} children</span></td>
+<td>${g.archived?'<span class="tag archived">Archived</span>':'<span class="tag active">Active</span>'}</td>
+<td class="no-print" style="text-align:right"><button class="btn secondary sm" onclick="location.hash='group/${g.id}'">Manage Group</button></td>
+</tr>`).join('')||'<tr><td colspan=7 style="text-align:center;padding:40px">No groups yet.</td></tr>'}
+</tbody></table></div>`}
+
+const groupRows=()=>[['S.N.','Group ID','Name','Leader','Caregiver','Location','Est. date','Status','Total children','Total transfers']].concat(D.groups.map((g,i)=>[i+1,g.id,g.name,g.leader,(S(g.staff)||{}).name,g.loc,g.est,g.archived?'Archived':g.status,members(g.id).length,D.mem.filter(m=>m.group==g.id&&m.reason!='Initial assignment').length]));
+const memRows=gid=>[['S.N.','Child ID','Name','DOB','Age','Admission','Class']].concat(members(gid).map((c,i)=>[i+1,c.id,c.name,c.dob,age(c.dob),c.adm,c.cls]));
+
+function vGroup(id){const g=G(id);if(!g)return'Not found';const m=members(id),hist=D.mem.filter(x=>x.group==id).sort((a,b)=>b.from.localeCompare(a.from));
+return `<div class="toolbar no-print">
+  <button class="btn secondary" onclick="location.hash='groups'">← Back to Groups</button>
+  <div style="flex:1"></div>
+  <button class="btn primary" onclick="groupForm('${id}')">Edit Group</button>
+  <button class="btn secondary" onclick="csv('Group_${g.id}_Members',memRows('${id}'))">Export List</button>
+  <button class="btn secondary" onclick="print()">Print List</button>
+</div>
+<h1>${esc(g.name)} <span style="font-size:14px;color:#64748b;font-weight:normal">(${g.id})</span></h1>
+${phead('Family Group Member List')}
+<div class="card" style="display:flex;gap:24px;flex-wrap:wrap">
+  ${img(g.photo,'big')}
+  <div style="flex:1">
+    <p style="font-size:15px;margin-top:0">${esc(g.desc||'No description provided.')}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin-top:20px">
+      <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Leader</div><div style="font-size:15px;font-weight:500">${esc(g.leader||'—')}</div></div>
+      <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Caregiver</div><div style="font-size:15px;font-weight:500">${esc((S(g.staff)||{}).name||'—')}</div></div>
+      <div><div style="font-size:11px;color:#64748b;text-transform:uppercase;font-weight:bold">Total Members</div><div style="font-size:15px;font-weight:500">${m.length}</div></div>
+    </div>
+  </div>
+</div>
+<div class="toolbar no-print" style="margin-top:24px">
+  <button class="btn primary" onclick="addM('${id}')">+ Add Children to Group</button>
+  <button class="btn secondary" onclick="trM('${id}')">Transfer Selected</button>
+  <button class="btn danger" onclick="rmM('${id}')">Remove Selected</button>
+  <div style="flex:1"></div>
+  <button class="btn secondary" onclick="mode=mode=='gal'?'tab':'gal';render()">Switch View (${mode=='gal'?'Gallery':'Table'})</button>
+</div>
+
+${mode=='gal'?
+`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px">
+${m.map(c=>`<div class="card" style="text-align:center;padding:16px;margin:0">
+  <input type="checkbox" class="sel no-print" value="${c.id}" style="float:left;width:auto">
+  <br>${img(c.photo,'')}
+  <h3 style="margin:8px 0 4px;font-size:14px">${esc(c.name)}</h3>
+  <div style="font-size:12px;color:#64748b">${c.id} · Age ${age(c.dob)}</div>
+  <a href="#child/${c.id}" class="no-print" style="display:block;margin-top:12px;font-size:12px;font-weight:600">View Profile →</a>
+</div>`).join('')||'<div style="padding:20px;color:#94a3b8">No members in this group yet.</div>'}
+</div>`:
+`<div class="table-container"><table>
+  <thead><tr><th style="width:40px" class="no-print"></th><th>Photo</th><th>Name</th><th>Child ID</th><th>Age</th><th>Admission</th><th>Class</th><th class="no-print"></th></tr></thead>
+  <tbody>${m.map(c=>`<tr>
+    <td class="no-print"><input type="checkbox" class="sel" value="${c.id}" style="width:auto"></td>
+    <td>${img(c.photo)}</td>
+    <td><b>${esc(c.name)}</b></td>
+    <td>${c.id}</td>
+    <td>${age(c.dob)}</td>
+    <td>${c.adm||'—'}</td>
+    <td>${esc(c.cls||'—')}</td>
+    <td class="no-print"><a href="#child/${c.id}">Open</a></td>
+  </tr>`).join('')||'<tr><td colspan=8 style="text-align:center;padding:40px">No members yet.</td></tr>'}</tbody>
+</table></div>`}
+
+<div class="card" style="margin-top:24px">
+  <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Membership History (${hist.length})</h3>
+  <table style="font-size:13px">
+    <tr><th style="background:none;color:#64748b;padding-left:0">Child</th><th style="background:none;color:#64748b">From</th><th style="background:none;color:#64748b">To</th><th style="background:none;color:#64748b">Reason</th></tr>
+    ${hist.map(x=>`<tr><td style="padding-left:0">${esc((C(x.child)||{}).name)} (${x.child})</td><td>${x.from}</td><td>${x.to||'<span class="tag active">Current</span>'}</td><td>${esc(x.reason)}</td></tr>`).join('')}
+  </table>
+</div>`}
+
+async function assignSel(ids,gid,reason){if(!ids.length)return toast('Select children first',1);const g=G(gid);if(!g)return toast('Choose a group',1);
+if(!confirm(`Assign/transfer ${ids.length} child(ren) to "${g.name}"?`))return;
+for(const cid of ids){const cur=act(cid);if(cur&&cur.group==gid)continue;if(cur){cur.to=today();await put('mem',cur)}
+await put('mem',{id:uid('M-',D.mem),child:cid,group:gid,from:today(),to:null,reason:reason||(cur?'Transfer':'Initial assignment'),by:'Admin',prev:cur?cur.group:null});
+await log(cur?'Transferred '+cid:'Assigned '+cid,(cur?G(cur.group).name+' → ':'')+g.name)}toast('Group membership updated');render()}
+
+function addM(gid){const un=D.children.filter(c=>!c.archived&&!act(c.id));modal('Add Members',`<input placeholder="Search children..." oninput="document.querySelectorAll('.ul label').forEach(l=>l.style.display=l.textContent.toLowerCase().includes(this.value.toLowerCase())?'':'none')" style="margin-bottom:16px"><div class="ul" style="max-height:50vh;overflow:auto">${un.map(c=>`<label style="display:flex;align-items:center;gap:12px;padding:8px;border-bottom:1px solid var(--border)"><input type="checkbox" value="${c.id}" style="width:auto"> ${img(c.photo)} <span style="font-weight:500">${esc(c.name)} <span style="color:#94a3b8;font-size:12px">(${c.id})</span></span></label>`).join('')||'<p style="color:#94a3b8">No unassigned children available.</p>'}</div>`);$('#modal-save-btn').textContent='Add Selected';_save=async()=>{const i=[...document.querySelectorAll('.ul input:checked')].map(e=>e.value);if(!i.length)return toast('Select at least one child',1);closeM();assignSel(i,gid)}};
+
+function trM(gid){const i=sel();if(!i.length)return toast('Select members first',1);modal(`Transfer ${i.length} Child(ren)`,`<label>Select Destination Group</label><select id=tt>${D.groups.filter(g=>g.id!=gid&&!g.archived).map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select><br><br><label>Reason for transfer</label><input id=tr placeholder="e.g. Moved to new section">`);$('#modal-save-btn').textContent='Transfer Now';_save=async()=>{const g=$('#tt').value,r=$('#tr').value;closeM();assignSel(i,g,r)}};
+
+async function rmM(gid){const i=sel();if(!i.length||!confirm('Remove from group? Child records will stay in the system.'))return;for(const c of i){const m=act(c);if(m&&m.group==gid){m.to=today();m.reason='Removed from group';await put('mem',m);await log('Removed '+c,G(gid).name)}}toast('Removed from group');render()}
+
+// --- STAFF ---
+const SF=[['name','Full name *'],['desig','Designation'],['phone','Contact number'],['addr','Address'],['join','Joining date','date'],['status','Employment status','sel',['Active','Inactive','On leave']],['remarks','Remarks','ta']];
+function staffForm(id){const o=id?S(id):{status:'Active',join:today()};form(id?'Edit Staff Record':'Register New Staff',SF,[['photo','Photograph','image/*'],['doc','Supporting document (PDF/JPG)','.pdf,.jpg,.jpeg,.png']],o,async(v,f)=>{
+if(!v.name)return toast('Name required',1);if(!okPhone(v.phone))return toast('Invalid phone number',1);const s=Object.assign({},o,v);if(!id)s.id=uid('S-',D.staff);
+if(f.photo)s.photo=await readF(f.photo,250);if(f.doc){s.docs=s.docs||[];s.docs.push({name:f.doc.name,data:await readF(f.doc),at:now()})}
+await put('staff',s);await log((id?'Updated staff ':'Created staff ')+s.id,s.name);toast('Staff saved to Cloud');render()})}
+
+const staffRows=()=>[['S.N.','Staff ID','Name','Designation','Phone','Address','Joined','Status','Assigned groups']].concat(D.staff.map((s,i)=>[i+1,s.id,s.name,s.desig,s.phone,s.addr,s.join,s.archived?'Archived':s.status,D.groups.filter(g=>g.staff==s.id).map(g=>g.name).join('; ')]));
+function vStaff(){return`<h1>Staff Records</h1>${phead('Staff Register')}
+<div class="toolbar no-print"><button class="btn primary" onclick="staffForm()">+ Register Staff</button><button class="btn secondary" onclick="csv('Staff_Records',staffRows())">Export CSV</button><button class="btn secondary" onclick="print()">Print Register</button></div>
+<div class="table-container"><table>
+<thead><tr><th style="width:60px">Photo</th><th>Staff ID</th><th>Name</th><th>Designation</th><th>Phone</th><th>Assigned Groups</th><th>Status</th><th class="no-print"></th></tr></thead>
+<tbody>${D.staff.map((s,i)=>`<tr>
+<td>${img(s.photo)}</td>
+<td><b>${s.id}</b></td>
+<td>${esc(s.name)}</td>
+<td>${esc(s.desig||'—')}</td>
+<td>${esc(s.phone||'—')}</td>
+<td>${D.groups.filter(g=>g.staff==s.id).map(g=>`<a href="#group/${g.id}">${esc(g.name)}</a>`).join(', ')||'—'}</td>
+<td><span class="tag ${s.archived?'archived':'active'}">${s.archived?'Archived':esc(s.status)}</span></td>
+<td class="no-print" style="text-align:right">
+  <button class="btn secondary sm" onclick="staffForm('${s.id}')">Edit</button>
+  <button class="btn danger sm" onclick="archive('staff','${s.id}')">${s.archived?'Restore':'Archive'}</button>
+</td>
+</tr>`).join('')||'<tr><td colspan=8 style="text-align:center;padding:40px">No staff records yet.</td></tr>'}</tbody>
+</table></div>`}
+
+// --- DASHBOARD ---
+function vDash(){const ch=D.children,cur=ch.filter(c=>!c.archived),ag=D.groups.filter(g=>!g.archived&&g.status=='Active');
+const st=[['Total Children',ch.length],['Active Children',cur.filter(c=>c.status=='Active').length],['Unassigned',cur.filter(c=>!act(c.id)).length],['Family Groups',D.groups.length],['Staff Members',D.staff.length],['Birth Certs on File',ch.filter(c=>(c.certs||[]).length).length]];
+return `<h1>Dashboard Overview</h1>
+<div class="stats-grid">${st.map(s=>`<div class="stat-card"><b>${s[1]}</b><span>${s[0]}</span></div>`).join('')}</div>
+<div class="card">
+  <h3 style="margin-bottom:16px">Quick Actions</h3>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <button class="btn primary" onclick="childForm()">+ Register Child</button>
+    <button class="btn secondary" onclick="groupForm()">+ Create Family Group</button>
+    <button class="btn secondary" onclick="staffForm()">+ Register Staff</button>
+    <button class="btn secondary" onclick="location.hash='reports'">Export Reports</button>
+  </div>
+</div>
+<div class="card">
+  <h3 style="margin-bottom:16px">Family Groups Overview</h3>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px">
+    ${D.groups.filter(g=>!g.archived).map(g=>`<div style="text-align:center;border:1px solid var(--border);border-radius:8px;padding:16px">
+      ${img(g.photo,'')}
+      <h4 style="margin:8px 0 4px;font-size:13px"><a href="#group/${g.id}">${esc(g.name)}</a></h4>
+      <div style="font-size:12px;color:#64748b">${members(g.id).length} children</div>
+    </div>`).join('')||'<div style="color:#94a3b8">No groups yet.</div>'}
+  </div>
+</div>
+<div class="card" style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+  <div>
+    <h3 style="margin-bottom:16px">Recently Registered</h3>
+    <ul style="padding-left:20px;margin:0;font-size:13px;line-height:2">
+      ${[...ch].sort((a,b)=>(b.created||'').localeCompare(a.created||'')).slice(0,5).map(c=>`<li><a href="#child/${c.id}">${esc(c.name)}</a> <span style="color:#94a3b8">(${c.id})</span></li>`).join('')||'<li style="color:#94a3b8">None yet</li>'}
+    </ul>
+  </div>
+  <div>
+    <h3 style="margin-bottom:16px">Recent Transfers</h3>
+    <ul style="padding-left:20px;margin:0;font-size:13px;line-height:2">
+      ${D.mem.filter(m=>m.prev).sort((a,b)=>b.id.localeCompare(a.id)).slice(0,5).map(m=>`<li>${esc((C(m.child)||{}).name)}: <span style="color:#64748b">${esc((G(m.prev)||{}).name)} → ${esc((G(m.group)||{}).name)}</span></li>`).join('')||'<li style="color:#94a3b8">None yet</li>'}
+    </ul>
+  </div>
+</div>`}
+
+const histRows=()=>[['S.N.','Child ID','Child','Group','From','To','Reason','By']].concat(D.mem.map((m,i)=>[i+1,m.child,(C(m.child)||{}).name,(G(m.group)||{}).name,m.from,m.to||'Current',m.reason,m.by]));
+
+// --- REPORTS ---
+const vReports=()=>`<h1>Reports & Excel Export</h1>
+<div class="card">
+  <p style="color:#64748b;margin-top:0">All exports open in Excel (UTF-8, Nepali supported). Print any list page or profile and choose "Save as PDF" if needed.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin-top:20px">
+    <button class="btn secondary" style="justify-content:flex-start" onclick="csv('Children_Records',childRows(D.children))">⬇ Children_Master_Register.csv</button>
+    <button class="btn secondary" style="justify-content:flex-start" onclick="csv('Birth_Certificates_Register',[['S.N.','Child ID','Name','Reg. No.','Reg. Date','District','Municipality','Versions','Latest file','Uploaded']].concat(D.children.filter(c=>c.regno||(c.certs||[]).length).map((c,i)=>{const x=(c.certs||[]).slice(-1)[0]||{};return[i+1,c.id,c.name,c.regno,c.regdate,c.district,c.muni,(c.certs||[]).length,x.name,(x.at||'').slice(0,10)]})))">⬇ Birth_Certificates_Register.csv</button>
+    <button class="btn secondary" style="justify-content:flex-start" onclick="csv('Family_Groups_Register',groupRows())">⬇ Family_Groups_Register.csv</button>
+    <button class="btn secondary" style="justify-content:flex-start" onclick="csv('Family_Group_Members',[['Group','Child ID','Name','DOB','Age','Admission','Class']].concat(D.groups.flatMap(g=>members(g.id).map(c=>[g.name,c.id,c.name,c.dob,age(c.dob),c.adm,c.cls]))))">⬇ Family_Group_Members.csv</button>
+    <button class="btn secondary" style="justify-content:flex-start" onclick="csv('Staff_Records',staffRows())">⬇ Staff_Records.csv</button>
+    <button class="btn secondary" style="justify-content:flex-start" onclick="csv('Family_Group_Transfer_History',histRows())">⬇ Transfer_History.csv</button>
+  </div>
+</div>`;
+
+// --- LOG ---
+let LQ='';
+const vLog=()=>`<h1>Activity & Change History</h1>
+<div class="toolbar"><input type="text" placeholder="Search history..." oninput="LQ=this.value;rl()" value="${esc(LQ)}"></div>
+<div class="table-container"><table>
+<tr><th>Date/time</th><th>Action</th><th>Details</th></tr>
+${[...D.log].sort((a,b)=>b.t.localeCompare(a.t)).filter(l=>(l.a+l.d).toLowerCase().includes(LQ.toLowerCase())).slice(0,300).map(l=>`<tr><td style="white-space:nowrap;color:#64748b">${l.t.slice(0,19).replace('T',' ')}</td><td><b>${esc(l.a)}</b></td><td>${esc(l.d)}</td></tr>`).join('')}
+</table></div>`;
+
+// --- SETTINGS ---
+function vSet(){
+  const o=org();
+  // Estimate storage size
+  let size = new Blob([JSON.stringify(D)]).size;
+  let mb = (size / 1024 / 1024).toFixed(2);
+  let pct = Math.min(100, (size / (500 * 1024 * 1024)) * 100).toFixed(2); // 500MB limit
+
+  return `<h1>Settings & System</h1>
+  <div class="card">
+    <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Organization Profile</h3>
+    <div class="fg">
+      <label>Organization Name<input id=on value="${esc(o.n)}"></label>
+      <label>Address / Location<input id=oa value="${esc(o.a)}"></label>
+      <label>Logo (Print Header)<input type=file id=ol accept="image/*"></label>
+    </div>
+    <div style="margin-top:16px"><button class="btn primary" onclick="saveOrg()">Save Profile</button></div>
+  </div>
+
+  <div class="card">
+    <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Cloud Storage Usage</h3>
+    <p style="margin-top:0">Your Supabase free tier includes 500 MB of database space.</p>
+    <div style="background:#e2e8f0;border-radius:99px;height:16px;width:100%;overflow:hidden;margin-bottom:8px">
+      <div style="background:${pct > 90 ? 'var(--danger)' : 'var(--accent)'};height:100%;width:${pct}%"></div>
+    </div>
+    <p style="font-size:12px;color:#64748b;margin:0"><b>${mb} MB</b> used out of 500 MB (${pct}%)</p>
+  </div>
+
+  <div class="card">
+    <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Backup & Restore</h3>
+    <p style="margin-top:0">Download a local copy of all data (photos & documents included) for offline safety.</p>
+    <p style="font-size:12px;color:#64748b">Last local backup: <b>${meta('lastbk')||'Never'}</b></p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px">
+      <button class="btn primary" onclick="backup()">⬇ Download Full Backup (JSON)</button>
+      <label class="btn secondary" style="margin:0">
+        ⬆ Restore from Backup <input type=file id=rf accept=".json" hidden onchange="restore()">
+      </label>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">Session Security</h3>
+    <p style="margin-top:0">Lock this device immediately.</p>
+    <button class="btn danger" onclick="sessionStorage.removeItem('asha_ok');location.reload()">🔒 Lock Portal Now</button>
+  </div>`;
+}
+
+async function saveOrg(){await setMeta('org',$('#on').value);await setMeta('addr',$('#oa').value);const l=await readF($('#ol').files[0],200);if(l)await setMeta('logo',l);toast('Profile Saved');render()}
+async function backup(){const o={v:1,at:now()};ST.forEach(s=>o[s]=D[s]);await setMeta('lastbk',now().slice(0,19).replace('T',' '));dl(new Blob([JSON.stringify(o)],{type:'application/json'}),'asha_backup_'+today()+'.json');toast('Backup Downloaded');render()}
+async function restore(){const f=$('#rf').files[0];if(!f)return;let o;try{o=JSON.parse(await f.text())}catch(e){return toast('Invalid backup file',1)}
+if(!o.children||!o.groups||!o.mem||!o.staff)return toast('Not a valid backup',1);if(!confirm('This replaces ALL current cloud data. Continue?'))return;
+$('#loader').style.display='flex';$('#loader h2').textContent='Restoring to Cloud...';
+for(const s of ST){await clr(s);D[s]=[];for(const r of o[s]||[])await put(s,r)}await log('Restored backup',o.at);toast('Restore complete');render();$('#loader').style.display='none'}
+
+// --- DOCUMENTS ---
+const CATS=['Birth Certificate','Citizenship / ID','School Report / Marksheet','Medical Record','Admission Form','Guardian / Court / Police Letter','Other'];
+const cdocs=c=>[...(c.certs||[]).map(x=>({cat:'Birth Certificate',...x})),...(c.docs||[])];
+function d2b(u){const [h,b]=u.split(','),m=h.match(/:(.*?);/)[1],s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:m})}
+const viewDoc=(cid,i)=>window.open(URL.createObjectURL(d2b(cdocs(C(cid))[i].data)));
+const getDoc=(cid,i)=>{const d=cdocs(C(cid))[i];dl(d2b(d.data),cid+'_'+d.cat.replace(/\W+/g,'')+'_'+d.name)};
+const dlAll=cid=>cdocs(C(cid)).forEach((_,i)=>setTimeout(()=>getDoc(cid,i),i*400));
+function docsCard(c){const d=cdocs(c);return`<div class="card">
+<h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">📁 Documents Folder (${d.length})</h3>
+<div class="toolbar no-print" style="margin-bottom:16px">
+  <select id=dc style="width:200px">${CATS.map(k=>`<option>${k}</option>`).join('')}</select>
+  <input type=file id=df multiple accept=".pdf,.jpg,.jpeg,.png" style="flex:1;max-width:300px">
+  <button class="btn primary" onclick="upDocs('${c.id}')">Upload Files</button>
+  ${d.length?`<button class="btn secondary" onclick="dlAll('${c.id}')">Download All</button>`:''}
+</div>
+${CATS.map(k=>{const x=d.filter(y=>y.cat==k).sort((a,b)=>b.at.localeCompare(a.at));return x.length?`<details open style="margin-bottom:12px;border:1px solid var(--border);border-radius:8px"><summary style="padding:12px;background:#f8fafc;cursor:pointer;font-weight:600">📂 ${k} (${x.length})</summary><div style="padding:12px">${x.map((y,i)=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+  <div><b>${esc(y.name)}</b> <span style="font-size:11px;color:#64748b">(${y.at.slice(0,10)})</span> ${i===0?'<span class="tag active" style="margin-left:8px">Latest</span>':''}</div>
+  <div><button class="btn secondary sm no-print" onclick="viewDoc('${c.id}',${d.indexOf(y)})">Preview</button> <button class="btn primary sm no-print" onclick="getDoc('${c.id}',${d.indexOf(y)})">Download</button></div>
+</div>`).join('')}</div></details>`:''}).join('')||'<p style="color:#94a3b8">No documents uploaded yet.</p>'}</div>`}
+
+async function upDocs(id){if(_busy)return;const fs=[...$('#df').files],cat=$('#dc').value;if(!fs.length)return toast('Choose files first',1);
+for(const f of fs){if(f.size>8e6)return toast(f.name+' is larger than 8 MB',1);if(!/\.(pdf|jpe?g|png)$/i.test(f.name))return toast(f.name+': only PDF, JPG, PNG allowed',1)}
+_busy=true;$('#loader').style.display='flex';$('#loader h2').textContent='Uploading to Cloud...';
+try{const c=C(id);for(const f of fs){const x={name:f.name,data:await readF(f),at:now()};if(cat=='Birth Certificate'){c.certs=c.certs||[];c.certs.push(x)}else{c.docs=c.docs||[];c.docs.push(Object.assign(x,{cat}))}}
+c.updated=now();await put('children',c);await log('Uploaded '+fs.length+' document(s) to '+id,cat);toast(fs.length+' file(s) saved');render()}catch(e){toast('Upload failed: '+e.message,1)}
+$('#loader').style.display='none';_busy=false}
+
+// --- CLASS-WISE ---
+function vClasses(){const cur=D.children.filter(c=>!c.archived),L=CLS.filter(x=>x).concat(['']);
+return `<h1>Class-wise Records</h1>${phead('Class-wise Children Register')}
+<div class="toolbar no-print"><button class="btn secondary" onclick="csv('Classwise_Children',[['Class','S.N.','Child ID','Name','DOB','Age','Gender','School','Family Group']].concat(L.flatMap(k=>cur.filter(c=>(c.cls||'')==k).map((c,i)=>[k||'Class not set',i+1,c.id,c.name,c.dob,age(c.dob),c.gender,c.school,(grpOf(c.id)||{}).name||'Unassigned']))))">Export CSV</button><button class="btn secondary" onclick="print()">Print</button></div>
+<div class="stats-grid">${L.map(k=>[k||'Class not set',cur.filter(c=>(c.cls||'')==k).length]).filter(x=>x[1]).map(x=>`<div class="stat-card"><b>${x[1]}</b><span>${x[0]}</span></div>`).join('')}</div>
+${L.map(k=>{const l=cur.filter(c=>(c.cls||'')==k);return l.length?`<div class="card"><h3 style="border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px">${k||'Class not set'} (${l.length})</h3>
+<div class="table-container"><table><thead><tr><th>Photo</th><th>Child ID</th><th>Name</th><th>Age</th><th>Gender</th><th>School</th><th>Family Group</th></tr></thead><tbody>${l.map((c,i)=>`<tr><td>${img(c.photo)}</td><td><b>${c.id}</b></td><td>${esc(c.name)}</td><td>${age(c.dob)}</td><td>${esc(c.gender)}</td><td>${esc(c.school)}</td><td>${esc((grpOf(c.id)||{}).name||'Unassigned')}</td></tr>`).join('')}</tbody></table></div></div>`:''}).join('')||'<p style="color:#94a3b8">No children registered yet.</p>'}`}
+
+// --- ROUTER & INIT ---
+const NAV=[['dash','Dashboard'],['children','Children'],['classes','Class-wise'],['groups','Family Groups'],['staff','Staff'],['reports','Reports & Export'],['log','Activity History'],['settings','Settings & Backup']];
+
+function render(){
+  const [p,id]=(location.hash.slice(1)||'dash').split('/');
+  const o=org();
+  $('#side').innerHTML=`<div class="side-brand">${o.l?`<img src="${o.l}">`:`<div style="width:40px;height:40px;background:var(--accent);border-radius:8px;display:grid;place-items:center;color:#fff;font-weight:bold;font-size:18px">A</div>`}<div><h2>${esc(o.n)}</h2><p>EMIS Portal</p></div></div>
+  <nav>${NAV.map(n=>`<a class="${p==n[0]||(p=='child'&&n[0]=='children')||(p=='group'&&n[0]=='groups')?'on':''}" href="#${n[0]}"><span style="font-size:16px">${n[0]=='dash'?'▦':n[0]=='children'?'👦':n[0]=='classes'?'🏫':n[0]=='groups'?'👪':n[0]=='staff'?'👔':n[0]=='reports'?'📄':n[0]=='log'?'🕒':'⚙'}</span> ${n[1]}</a>`).join('')}</nav>`;
+  
+  const v={dash:vDash,children:vChildren,classes:vClasses,child:()=>vChild(id),groups:vGroups,group:()=>vGroup(id),staff:vStaff,reports:vReports,log:vLog,settings:vSet}[p]||vDash;
+  $('#main').innerHTML=v();
+}
+
+function rl(){
+  const a=document.activeElement,k=a&&a.placeholder,v=a&&a.value,pos=a&&a.selectionStart;
+  render();
+  if(k){const e=[...document.querySelectorAll('input')].find(x=>x.placeholder==k);if(e){e.focus();e.setSelectionRange(pos,pos)}}
+}
+window.onhashchange=()=>{scrollTo(0,0);render()};
+
+(async()=>{
+  if (sessionStorage.getItem('asha_ok') !== '1') {
+    document.getElementById('lock').style.display = 'flex';
+    document.getElementById('lpw').focus();
+    return;
+  }
+  $('#loader').style.display='flex';
+  const {data, error} = await supabase.from('aan_records').select('*');
+  if(!error && data){
+    ST.forEach(s => D[s] = []);
+    data.forEach(row => {
+      const [table, realId] = row.id.split(':');
+      if(D[table]) D[table].push(row.data);
+    });
+  } else {
+    console.error(error);
+    alert("Failed to connect to the cloud database. Check your internet connection.");
+  }
+  $('#app-container').style.display='flex';
+  $('#loader').style.display='none';
+  render();
+})();
+</script>
+</body></html>
